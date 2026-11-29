@@ -19,6 +19,7 @@
 | `project_documents` | เอกสาร RI/แบบ/รายงาน พร้อมตำแหน่ง Building/Floor/Room/Trade |
 | `inspection_drafts` | ฉบับร่างงานตรวจ |
 | `project_activity_log` | log การเปลี่ยนแปลงสำหรับ audit |
+| `project_auxiliary_records` | metadata ของ evidence pack และรายงานที่บันทึกไว้ |
 | `trex-project-files` | private bucket สำหรับ PDF, รูป และไฟล์แนบ (สูงสุด 5 MB/ไฟล์) |
 
 ตารางมี `record_json` หรือ `metadata` เพื่อเก็บฟิลด์เดิมของแอปไว้ระหว่างทยอยย้ายเป็น column ปกติ
@@ -48,12 +49,30 @@ values
 
 ต้องสำรองจากทุก browser/device ที่มีการบันทึกข้อมูล เพราะ localStorage ไม่ได้รวมข้อมูลข้ามเครื่อง ไฟล์สำรองอาจมีรูป Base64 และข้อมูลโครงการ ควรเก็บ/ส่งต่อในพื้นที่องค์กรที่จำกัดสิทธิ์
 
+## นำข้อมูล backup เข้า database
+
+หลังรัน migration แล้ว ใช้สคริปต์ [`../scripts/import-trex-backup.mjs`](../scripts/import-trex-backup.mjs) นำเข้าไฟล์ JSON ที่ดาวน์โหลดจากแอป สคริปต์ใช้ Node.js 18+ และทำ upsert ตาม ID เพื่อให้รันซ้ำได้ โดยส่งข้อมูลคำขอ/ผลตรวจ/เอกสาร/ฉบับร่าง/ชุดหลักฐานไปยังตาราง และอัปโหลด Base64 รูป/เอกสารที่อยู่ใน backup ไปยัง private Storage
+
+ใน PowerShell เปิด terminal ที่ root ของ repository แล้วกำหนด secret ชั่วคราวใน session (คำสั่ง `Read-Host` จะไม่แสดงค่าขณะพิมพ์):
+
+```powershell
+$env:SUPABASE_URL = 'https://gzfyncychexiahnxnaxe.supabase.co'
+$env:SUPABASE_SERVICE_ROLE_KEY = Read-Host 'Paste the Supabase service_role/secret key locally'
+node scripts/import-trex-backup.mjs 'C:\path\to\trex-local-backup-YYYY-MM-DD.json'
+Remove-Item Env:SUPABASE_SERVICE_ROLE_KEY
+```
+
+ใช้ service-role/secret key จาก Supabase API Keys เฉพาะใน terminal เครื่องที่เชื่อถือได้เพื่อ import ครั้งเดียวเท่านั้น สคริปต์จะไม่พิมพ์ key และไม่บันทึก key ลงไฟล์; อย่าใส่ key ในคำสั่งที่ commit, `.env.example`, React หรือ Vercel `VITE_*` ควรยืนยันชื่อ project/ref ก่อนรัน และเก็บไฟล์ backup ในพื้นที่องค์กรที่จำกัดสิทธิ์
+
+ข้อจำกัดของข้อมูลเดิม: `Reference File Attachment` ในคำขอตรวจรุ่นปัจจุบันเก็บเพียงชื่อไฟล์ ไม่ได้เก็บ binary; สคริปต์จึงย้ายชื่อเข้า `reference_files` แต่ไม่สามารถสร้างไฟล์จริงใน Storage ได้ ต้องเลือกไฟล์ต้นฉบับอัปโหลดใหม่หลังเชื่อมแอป ส่วนรูป/เอกสารที่มี `dataUrl` ใน backup จะถูกอัปโหลดให้ และไฟล์ที่เกิน 5 MB จะทำให้สคริปต์หยุดพร้อมแจ้งไฟล์ที่ต้องจัดการก่อน
+
+หลัง import ตรวจจำนวน record ในตารางและไฟล์ใน bucket เทียบกับข้อความสรุปของสคริปต์ก่อนใช้จริง แล้วค่อยสร้าง Auth users และ membership ตามขั้นตอนด้านบน
+
 ## แผนย้ายและเปิดใช้งานจริง
 
 1. เก็บไฟล์ backup จากทุกอุปกรณ์ แล้วตรวจจำนวน requests, events, documents และไฟล์แนบก่อน/หลังย้าย
-2. อัปโหลด binary ของหลักฐานเข้า private Storage โดยใช้ path `project_id/building/floor/room/filename` แล้วบันทึก path ลง `inspection_evidence`/`project_documents` ห้ามเก็บ Base64 รูปไว้ใน Postgres
-3. นำเข้า records ตามลำดับ: projects → memberships → requests → events → evidence/documents → drafts → activity log
-4. ทำ adapter ในแอปให้ Supabase Auth เป็นตัวล็อกอินจริง และใช้ Supabase CRUD/Storage แทนการเขียนข้อมูลหลักลง localStorage; localStorage ควรเหลือไว้เป็น cache/offline copy เท่านั้น
-5. ทดสอบ user `viewer` อ่านได้แต่ insert/update/delete ไม่ได้ และ `site_engineer` ทำงานได้เฉพาะโครงการที่มี membership ก่อนเปิดใช้งานจริง
+2. รัน import script ตามขั้นตอนข้างต้น
+3. ทำ adapter ในแอปให้ Supabase Auth เป็นตัวล็อกอินจริง และใช้ Supabase CRUD/Storage แทนการเขียนข้อมูลหลักลง localStorage; localStorage ควรเหลือไว้เป็น cache/offline copy เท่านั้น
+4. ทดสอบ user `viewer` อ่านได้แต่ insert/update/delete ไม่ได้ และ `site_engineer` ทำงานได้เฉพาะโครงการที่มี membership ก่อนเปิดใช้งานจริง
 
 อย่าเปิดใช้แอปกับข้อมูลจริงจนกว่าจะเชื่อม Supabase Auth/CRUD และตรวจ RLS แล้ว Migration ใช้ RLS บังคับสิทธิ์ที่ฐานข้อมูล; publishable key ใช้ใน browser ได้เมื่อ RLS เปิดและ policy ถูกต้อง ส่วน secret/service-role key ต้องเก็บฝั่ง server เท่านั้น ตาม [Supabase security guidance](https://supabase.com/docs/guides/database/secure-data) และ [Storage access control](https://supabase.com/docs/guides/storage/security/access-control)

@@ -136,8 +136,19 @@ create table if not exists public.project_activity_log (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.project_auxiliary_records (
+  id text primary key,
+  project_id text not null references public.projects(id) on delete cascade,
+  record_type text not null,
+  payload jsonb not null default '{}'::jsonb,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 create index if not exists project_activity_log_project_created_idx
   on public.project_activity_log (project_id, created_at desc);
+create index if not exists project_auxiliary_records_project_type_idx
+  on public.project_auxiliary_records (project_id, record_type);
 
 create or replace function public.trex_set_updated_at()
 returns trigger
@@ -164,6 +175,9 @@ create trigger project_documents_set_updated_at before update on public.project_
 for each row execute function public.trex_set_updated_at();
 drop trigger if exists inspection_drafts_set_updated_at on public.inspection_drafts;
 create trigger inspection_drafts_set_updated_at before update on public.inspection_drafts
+for each row execute function public.trex_set_updated_at();
+drop trigger if exists project_auxiliary_records_set_updated_at on public.project_auxiliary_records;
+create trigger project_auxiliary_records_set_updated_at before update on public.project_auxiliary_records
 for each row execute function public.trex_set_updated_at();
 
 create or replace function public.trex_is_project_member(target_project_id text)
@@ -207,6 +221,7 @@ alter table public.inspection_evidence enable row level security;
 alter table public.project_documents enable row level security;
 alter table public.inspection_drafts enable row level security;
 alter table public.project_activity_log enable row level security;
+alter table public.project_auxiliary_records enable row level security;
 
 drop policy if exists "Project members can view projects" on public.projects;
 create policy "Project members can view projects" on public.projects
@@ -288,12 +303,26 @@ drop policy if exists "Site engineers append activity log" on public.project_act
 create policy "Site engineers append activity log" on public.project_activity_log
 for insert to authenticated with check (public.trex_can_edit_project(project_id));
 
+drop policy if exists "Project members read auxiliary records" on public.project_auxiliary_records;
+create policy "Project members read auxiliary records" on public.project_auxiliary_records
+for select to authenticated using (public.trex_is_project_member(project_id));
+drop policy if exists "Site engineers create auxiliary records" on public.project_auxiliary_records;
+create policy "Site engineers create auxiliary records" on public.project_auxiliary_records
+for insert to authenticated with check (public.trex_can_edit_project(project_id));
+drop policy if exists "Site engineers update auxiliary records" on public.project_auxiliary_records;
+create policy "Site engineers update auxiliary records" on public.project_auxiliary_records
+for update to authenticated using (public.trex_can_edit_project(project_id)) with check (public.trex_can_edit_project(project_id));
+drop policy if exists "Site engineers delete auxiliary records" on public.project_auxiliary_records;
+create policy "Site engineers delete auxiliary records" on public.project_auxiliary_records
+for delete to authenticated using (public.trex_can_edit_project(project_id));
+
 grant select on public.projects, public.project_memberships, public.inspection_requests,
   public.inspection_events, public.inspection_evidence, public.project_documents,
-  public.inspection_drafts, public.project_activity_log to authenticated;
+  public.inspection_drafts, public.project_activity_log, public.project_auxiliary_records to authenticated;
 grant insert, update, delete on public.inspection_requests, public.inspection_events,
   public.inspection_evidence, public.project_documents, public.inspection_drafts to authenticated;
 grant insert on public.project_activity_log to authenticated;
+grant insert, update, delete on public.project_auxiliary_records to authenticated;
 
 insert into public.projects (id, name, location, room_count, floor_count) values
   ('PJ00440', 'Chapter Charoenkrung - Riverside', 'เจริญกรุง · Bangkok', 216, 12),
