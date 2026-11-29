@@ -8,5 +8,16 @@ button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid #34d399; outline-offset: 2px; }
 @media (max-width: 640px) {
+  :root { font-size: 100%; }
+  html, body, #root { max-width: 100%; overflow-x: hidden; }
   button, input, select, textarea { touch-action: manipulation; }
+  button:not([class*="min-h-"]) { min-height: 44px; }
+  input, select, textarea { max-width: 100%; font-size: 16px; }
+  main, section, article, .grid > * { min-width: 0; }
+  .overflow-x-auto { max-width: 100%; overscroll-behavior-x: contain; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+  table { max-width: none; }
+  table th, table td { overflow-wrap: anywhere; }
+  table tr > :last-child { position: sticky; right: 0; z-index: 2; background: #fff; box-shadow: -6px 0 10px -9px rgb(15 23 42 / 55%); }
+  table thead tr > :last-child { z-index: 3; background: #f8fafc; }
+  .flex.justify-end { flex-wrap: wrap; }
 }
