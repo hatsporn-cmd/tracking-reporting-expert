@@ -21,7 +21,7 @@ import {
 
 const STORE = 'trex-site-prototype-v1';
 const LANGUAGE_STORE = 'trex-language';
-const DICTIONARY = {
+const BASE_DICTIONARY = {
   'Project Overview': 'ภาพรวมโครงการ', 'Request & Schedule': 'คำขอและตารางนัดตรวจ', 'Inspections': 'การตรวจงาน', 'Document': 'เอกสาร', 'Project workspace': 'พื้นที่ทำงานโครงการ', 'Pathumwan · Bangkok': 'ปทุมวัน · Bangkok',
   'Full access': 'สิทธิ์เต็มรูปแบบ', 'Read only': 'ดูข้อมูลเท่านั้น', 'Site Engineer permissions enabled': 'เปิดสิทธิ์วิศวกรประจำไซต์แล้ว', 'Guest can view and download only': 'Guest ดูและดาวน์โหลดได้เท่านั้น',
   'Notifications': 'การแจ้งเตือน', 'Active Project': 'โครงการที่ใช้งาน', 'Log Out': 'ออกจากระบบ', 'Log out': 'ออกจากระบบ', 'All Status': 'ทุกสถานะ', 'Pass': 'ผ่าน', 'Fail': 'ไม่ผ่าน', 'Scheduled': 'นัดตรวจแล้ว', 'Partially Inspected': 'ตรวจแล้วบางส่วน', 'Completed': 'เสร็จสิ้น', 'Pending': 'รอดำเนินการ',
@@ -37,7 +37,193 @@ const DICTIONARY = {
   'Construction quality, clearly tracked': 'ติดตามคุณภาพงานก่อสร้างได้ชัดเจน', 'Project workspace access': 'สิทธิ์เข้าใช้งานโครงการ', 'Inspection tracking for your team': 'ติดตามงานตรวจสำหรับทีมงาน', 'Site quality': 'คุณภาพงานไซต์', 'Inspect assigned rooms, save drafts and review past inspection results': 'ตรวจห้องที่ได้รับมอบหมาย บันทึกฉบับร่าง และทบทวนผลตรวจ', 'Requests waiting for the site engineer': 'รายการคำขอที่รอวิศวกรประจำไซต์', 'Completed and previously inspected requests': 'คำขอที่เสร็จสิ้นและตรวจไปแล้ว', 'Current project records': 'ข้อมูลของโครงการปัจจุบัน', 'Exportable inspection records': 'รายการตรวจที่ส่งออกได้', 'Search project files by building, floor, room and inspection round': 'ค้นหาเอกสารตามอาคาร ชั้น ห้อง และรอบตรวจ', 'Choose the evidence set to include': 'เลือกรายการหลักฐานที่ต้องการรวม', 'Contractor / ผู้รับเหมา': 'ผู้รับเหมา', 'Claim Period': 'ช่วงเวลาการเคลม', 'Work Package': 'ประเภทงาน', 'Request Filter': 'ตัวกรองคำขอ',
   'แนวผนังและระดับ': 'Wall lines and level', 'ผิวฉาบและมุม': 'Plaster finish and corners', 'รอยแตกร้าว': 'Cracks', 'ความเรียบร้อยของพื้นที่': 'Work area cleanliness', 'งานก่ออิฐ-ฉาบ': 'Masonry and plaster', 'งานกันซึม': 'Waterproofing', 'งานปูกระเบื้อง': 'Tiling', 'งานฝ้าเพดาน': 'Ceiling works', 'งานทาสี': 'Painting', 'งานประตู-หน้าต่าง': 'Doors and windows', 'งานสุขภัณฑ์': 'Bathroom fixtures', 'งานเก็บรายละเอียด': 'Finishing works',
   'จำนวนบันทึก': 'Inspection records', 'รายการ / Defect': 'Defects', 'Evidence Files': 'Evidence files', 'Inspection Request / RI': 'Inspection Request / RI', 'Site Photos': 'Site photos', 'Defect Status': 'Defect status', 'Inspection Events': 'Inspection events', 'Room History': 'Room history', 'DATE': 'วันที่', 'REQUEST': 'คำขอ', 'ROOM': 'ห้อง', 'RECORDER': 'ผู้บันทึก', 'RESULT': 'ผลตรวจ', 'DEFECT': 'ข้อบกพร่อง', 'EVIDENCE': 'หลักฐาน', 'DOCUMENT': 'เอกสาร', 'TYPE': 'ประเภท', 'SCHEDULE': 'กำหนดการ', 'ROOM(S)': 'ห้อง', 'WORK STAGE': 'ประเภทงาน', 'PROGRESS': 'ความคืบหน้า', 'ACTIONS': 'จัดการ', 'No open defects. Great work.': 'ไม่มีข้อบกพร่องค้างอยู่', 'Follow-up required': 'ต้องติดตามแก้ไข', 'Next appointment': 'นัดตรวจถัดไป', 'No upcoming request': 'ไม่มีคำขอที่กำลังจะถึง',
+
 };
+const DICTIONARY = { ...BASE_DICTIONARY, ...Object.fromEntries([
+    ['Reports', 'รายงาน'],
+    ['Site quality', 'คุณภาพงานไซต์'],
+    ['Inspection Request List', 'รายการคำขอตรวจงาน'],
+    ['Monthly Schedule Calendar', 'ปฏิทินนัดตรวจรายเดือน'],
+    ['Inspection Calendar', 'ปฏิทินการตรวจ'],
+    ['Select a date to filter scheduled and recorded inspections', 'เลือกวันที่เพื่อกรองรายการนัดหมายและผลตรวจ'],
+    ['All Dates / Clear', 'ทุกวัน / ล้างวันที่'],
+    ['Clear date', 'ล้างวันที่'],
+    ['Clear this floor', 'ล้างการเลือกชั้นนี้'],
+    ['Select all rooms on floor', 'เลือกทุกห้องในชั้นนี้'],
+    ['No requests match these filters.', 'ไม่พบคำขอตามตัวกรองนี้'],
+    ['No inspections on the selected date.', 'ไม่พบรายการตรวจในวันที่เลือก'],
+    ['No inspection history yet.', 'ยังไม่มีประวัติการตรวจ'],
+    ['No active inspection requests.', 'ไม่มีคำขอตรวจที่กำลังดำเนินการ'],
+    ['No inspection records found.', 'ไม่พบบันทึกการตรวจ'],
+    ['All Status', 'ทุกสถานะ'],
+    ['Expired', 'หมดอายุ'],
+    ['Inspection Activity', 'กิจกรรมตรวจงาน'],
+    ['Inspection date', 'วันตรวจงาน'],
+    ['Schedule', 'กำหนดการ'],
+    ['COUNTDOWN', 'นับถอยหลัง'],
+    ['Rev.', 'ครั้งที่แก้ไข'],
+    ['Re Inspection', 'ตรวจซ้ำ'],
+    ['Inspect', 'ตรวจงาน'],
+    ['Open', 'เปิด'],
+    ['Delete draft', 'ลบฉบับร่าง'],
+    ['Continue an inspection later', 'บันทึกงานตรวจไว้ทำต่อภายหลัง'],
+    ['Continue inspection later', 'ทำงานตรวจต่อภายหลัง'],
+    ['requests', 'คำขอ'],
+    ['items', 'รายการ'],
+    ['Create a new Request No.', 'สร้างเลขที่คำขอใหม่'],
+    ['Only the work items requested in this RI', 'แสดงเฉพาะรายการงานที่ระบุใน RI นี้'],
+    ['Select at least one room and enter the recorder name.', 'เลือกอย่างน้อยหนึ่งห้องและกรอกชื่อผู้บันทึก'],
+    ['Complete at least one requested checklist item in every selected room before saving.', 'กรอกรายการตรวจอย่างน้อยหนึ่งรายการในทุกห้องที่เลือกก่อนบันทึก'],
+    ['Inspection drafts saved.', 'บันทึกฉบับร่างงานตรวจแล้ว'],
+    ['Save draft', 'บันทึกฉบับร่าง'],
+    ['Saving…', 'กำลังบันทึก…'],
+    ['Inspection Note', 'หมายเหตุการตรวจ'],
+    ['Notes for the project record', 'บันทึกหมายเหตุสำหรับโครงการ'],
+    ['Add Photos / Evidence', 'เพิ่มรูปภาพ / หลักฐาน'],
+    ['Capture with camera or upload image files', 'ถ่ายภาพด้วยกล้องหรืออัปโหลดไฟล์รูปภาพ'],
+    ['No evidence attached yet.', 'ยังไม่มีหลักฐานแนบ'],
+    ['For landscape photos, rotate the phone horizontally before capture.', 'หากต้องการภาพแนวนอน ให้หมุนโทรศัพท์ก่อนถ่าย'],
+    ['Evidence photo preview', 'ตัวอย่างรูปหลักฐาน'],
+    ['Reference Files', 'ไฟล์อ้างอิง'],
+    ['No reference files attached', 'ไม่มีไฟล์อ้างอิงแนบ'],
+    ['REQUEST NO.', 'เลขที่คำขอ'],
+    ['ROOMS', 'ห้อง'],
+    ['APPOINTMENT', 'วันนัดตรวจ'],
+    ['INSPECTOR', 'ผู้ตรวจ'],
+    ['POSITION', 'ตำแหน่ง'],
+    ['EQUIPMENT', 'เครื่องจักรและอุปกรณ์'],
+    ['Daily total', 'ยอดรวมรายวัน'],
+    ['Report Configuration', 'ตั้งค่ารายงาน'],
+    ['Report Preview', 'ตัวอย่างรายงาน'],
+    ['Report period', 'ช่วงเวลารายงาน'],
+    ['Report date', 'วันที่รายงาน'],
+    ['Report month', 'เดือนรายงาน'],
+    ['Weather Report · Bangkok', 'รายงานสภาพอากาศ · Bangkok'],
+    ['Personnel / Manpower', 'บุคลากร / กำลังคน'],
+    ['Machine & Equipment', 'เครื่องจักรและอุปกรณ์'],
+    ['Prepared by', 'จัดทำโดย'],
+    ['Checked by', 'ตรวจสอบโดย'],
+    ['Approved by', 'อนุมัติโดย'],
+    ['No records', 'ไม่มีรายการ'],
+    ['No photo evidence for this period.', 'ไม่มีรูปหลักฐานในช่วงเวลานี้'],
+    ['Print / Save as PDF (A4)', 'พิมพ์ / บันทึกเป็น PDF (A4)'],
+    ['Picture Report', 'รายงานภาพถ่าย'],
+    ['Inspection Activity Summary', 'สรุปกิจกรรมตรวจงาน'],
+    ['Export CSV', 'ส่งออก CSV'],
+    ['Create Inspection Request', 'สร้างคำขอตรวจ'],
+    ['Choose an item', 'เลือกรายการ'],
+    ['Select work stage', 'เลือกรายการงาน'],
+    ['Other (specify)', 'อื่นๆ (ระบุ)'],
+    ['Specify other work item', 'ระบุรายการงานอื่นๆ'],
+    ['Choose a project', 'เลือกโครงการ'],
+    ['Previous month', 'เดือนก่อนหน้า'],
+    ['Next month', 'เดือนถัดไป'],
+    ['Today ·', 'วันนี้ ·'],
+    ['ROOM', 'ห้อง'],
+    ['DATE', 'วันที่'],
+    ['REQUEST', 'คำขอ'],
+    ['ROOM(S)', 'ห้อง'],
+    ['STATUS', 'สถานะ'],
+    ['ACTIONS', 'จัดการ'],
+    ['RESULT', 'ผลตรวจ'],
+    ['RECORDER', 'ผู้บันทึก'],
+    ['DEFECT', 'ข้อบกพร่อง'],
+    ['EVIDENCE', 'หลักฐาน'],
+    ['Clear all', 'ล้างทั้งหมด'],
+    ['All Status', 'ทุกสถานะ'],
+    ['Search Request / Room', 'ค้นหาคำขอ / ห้อง'],
+    ['Inspection Request List', 'รายการคำขอตรวจงาน'],
+    ['Open', 'เปิด'],
+    ['Today', 'วันนี้'],
+    ['Architecture Inspection Overview', 'สรุปภาพรวมการตรวจงานสถาปัตยกรรม'],
+    ['Interactive 3D model · floor completion percentages', 'โมเดล 3 มิติแบบโต้ตอบ · เปอร์เซ็นต์ความคืบหน้าแต่ละชั้น'],
+    ['Progress for each requested work item', 'ความคืบหน้าของรายการงานที่ขอตรวจ'],
+    ['Choose File', 'เลือกไฟล์'],
+    ['Close navigation', 'ปิดเมนูนำทาง'],
+    ['Create inspection requests, coordinate rooms and review upcoming appointments', 'สร้างคำขอตรวจ ประสานงานห้อง และทบทวนนัดหมายที่กำลังจะถึง'],
+    ['Delete Document', 'ลบเอกสาร'],
+    ['Claim Evidence Pack Preview', 'ตัวอย่างชุดหลักฐานเคลม'],
+    ['Contractor name', 'ชื่อผู้รับเหมา'],
+    ['Document Name', 'ชื่อเอกสาร'],
+    ['Document Type', 'ประเภทเอกสาร'],
+    ['File name', 'ชื่อไฟล์'],
+    ['Document Preview', 'ตัวอย่างเอกสาร'],
+    ['Remove photo', 'ลบรูปภาพ'],
+    ['Revise Doc.', 'เอกสารแก้ไข'],
+    ['Revision reference / reason', 'เลขอ้างอิง / เหตุผลการแก้ไข'],
+    ['Inspection summary and project document repository', 'สรุปการตรวจและคลังเอกสารโครงการ'],
+    ['No records found.', 'ไม่พบรายการ'],
+    ['Select one item only', 'เลือกได้เพียงหนึ่งรายการ'],
+    ['Choose work package', 'เลือกประเภทงาน'],
+    ['Weather unavailable · enter manually', 'ไม่พบข้อมูลอากาศ · กรอกข้อมูลเอง'],
+    ['Loading…', 'กำลังโหลด…'],
+    ['Selected rooms', 'ห้องที่เลือก'],
+    ['Select Rooms', 'เลือกห้อง'],
+    ['Select Rooms ', 'เลือกห้อง '],
+    ['Floor', 'ชั้น'],
+    ['Reference File Attachment', 'ไฟล์อ้างอิงแนบ'],
+    ['Save Schedule', 'บันทึกกำหนดการ'],
+    ['Create Request', 'สร้างคำขอตรวจ'],
+    ['No requests', 'ไม่มีคำขอตรวจ'],
+    ['Current project records', 'ข้อมูลของโครงการปัจจุบัน'],
+    ['Project records', 'ข้อมูลโครงการ'],
+    ['Read-only access.', 'สิทธิ์ดูข้อมูลเท่านั้น'],
+    ['Full operational access', 'สิทธิ์ดำเนินงานเต็มรูปแบบ'],
+    ['Building A', 'อาคาร A'],
+    ['Building B', 'อาคาร B'],
+    ['Common Area', 'พื้นที่ส่วนกลาง'],
+    ['Floor 1 · Common Area', 'ชั้น 1 · พื้นที่ส่วนกลาง'],
+    ['All Floors', 'ทุกชั้น'],
+    ['All Rooms', 'ทุกห้อง'],
+    ['Search', 'ค้นหา'],
+    ['Filters', 'ตัวกรอง'],
+    ['Download', 'ดาวน์โหลด'],
+    ['Preview', 'ดูตัวอย่าง'],
+    ['No documents match the selected filters.', 'ไม่พบเอกสารตามตัวกรอง'],
+    ['Project Document Hub', 'ศูนย์เอกสารโครงการ'],
+    ['Upload', 'อัปโหลด'],
+    ['Edit', 'แก้ไข'],
+    ['Delete', 'ลบ'],
+    ['Save Changes', 'บันทึกการเปลี่ยนแปลง'],
+    ['Upload Document', 'อัปโหลดเอกสาร'],
+    ['Document Date', 'วันที่เอกสาร'],
+    ['Request', 'คำขอ'],
+    ['Room', 'ห้อง'],
+    ['Building', 'อาคาร'],
+    ['Floor', 'ชั้น'],
+    ['Status', 'สถานะ'],
+    ['Inspection Round', 'รอบตรวจ'],
+    ['No request linked', 'ไม่ได้เชื่อมโยงคำขอ'],
+    ['Request / RI', 'คำขอ / RI'],
+    ['Inspection Report', 'รายงานการตรวจ'],
+    ['Checklist', 'รายการตรวจ'],
+    ['Site Photo', 'รูปถ่ายหน้างาน'],
+    ['Other', 'อื่นๆ'],
+    ['All Dates', 'ทุกวัน'],
+    ['Today', 'วันนี้'],
+    ['Search documents or requests', 'ค้นหาเอกสารหรือคำขอ'],
+    ['No inspection history yet.', 'ยังไม่มีประวัติการตรวจ'],
+    ['Site Engineer', 'วิศวกรประจำไซต์'],
+    ['Viewer', 'ผู้ดูข้อมูล'],
+    ['Guest', 'ผู้เข้าชม'],
+    ['Previous month', 'เดือนก่อนหน้า'],
+    ['Next month', 'เดือนถัดไป'],
+    ['Today ·', 'วันนี้ ·'],
+    ['REQUEST NO.', 'เลขที่คำขอ'],
+    ['APPOINTMENT', 'วันนัดตรวจ'],
+    ['ROOMS', 'ห้อง'],
+    ['INSPECTOR', 'ผู้ตรวจ'],
+    ['REQUEST', 'คำขอ'],
+    ['SCHEDULE', 'กำหนดการ'],
+    ['COUNTDOWN', 'นับถอยหลัง'],
+    ['STATUS', 'สถานะ'],
+    ['ACTIONS', 'จัดการ'],
+    ['RESULT', 'ผลตรวจ'],
+    ['RECORDER', 'ผู้บันทึก'],
+    ['DEFECT', 'ข้อบกพร่อง'],
+    ['EVIDENCE', 'หลักฐาน'],
+    ['Log Out', 'ออกจากระบบ']
+]) };
 const DICTIONARY_EN = Object.fromEntries(Object.entries(DICTIONARY).map(([en, th]) => [th, en]));
 const THAI_TO_EN = {
   'ผ่าน': 'Pass', 'ไม่ผ่าน': 'Fail', 'กำลังดำเนินการ': 'In Progress', 'ยังไม่ระบุ': 'Not set', 'ไม่เริ่ม': 'Not started', 'รอตรวจ': 'Awaiting inspection',
@@ -45,13 +231,25 @@ const THAI_TO_EN = {
   'ดูผลตรวจ': 'View inspection result', 'เดือน / Month': 'Month', 'วันที่ / Date': 'Date', 'สัปดาห์ / Week': 'Week', 'บันทึกภายหลัง': 'Save draft', 'เข้าสู่ระบบเพื่อติดตามงานตรวจของโครงการ': 'Sign in to track project inspections',
   'กลับไปวันที่เลือก / Selected Date': 'Back to selected date', 'ดูทุกวัน / All Dates': 'Show all dates', 'ตัวกรองวันที่ / Filter by Date': 'Filter by date', 'เฉพาะวันที่เลือก · Selected Date Only': 'Selected date only', 'ทุกวัน · All Dates': 'All dates',
   'ช่วงรายงาน / Report Period': 'Report period', 'รายสัปดาห์ · Weekly': 'Weekly', 'รายเดือน · Monthly': 'Monthly', 'สถานะรายชั้น': 'Floor status', 'ความคืบหน้าตามประเภทงาน': 'Progress by work category', 'แบบขยายห้องพัก': 'Room detail view',
+  'ห้อง': 'Room', 'ห้องพัก': 'Rooms', 'ชั้น': 'Floor', 'กำหนดการ': 'Schedule', 'คำขอ': 'Request', 'เอกสาร': 'Document', 'รายการ': 'Items', 'ผู้ตรวจ': 'Inspector', 'ผู้บันทึก': 'Recorder', 'สถานะ': 'Status', 'จัดการ': 'Actions', 'ภาพอาคาร': 'Building Preview', 'ตัวกรอง': 'Filters', 'อาคาร': 'Building', 'ความคืบหน้า': 'Progress', 'รูปภาพ': 'Photos', 'ตรวจงาน': 'Inspection', 'วันนี้': 'Today', 'รายงาน': 'Reports',
 };
 const LanguageContext = React.createContext('TH');
 const useLanguage = () => React.useContext(LanguageContext);
 function translateText(value, language) {
   if (typeof value !== 'string') return value;
-  if (language === 'TH') return DICTIONARY[value] || value.replace(/^Floor (\d+)$/, 'ชั้น $1').replace(/^ชั้น (\d+)$/, 'ชั้น $1');
-  return DICTIONARY_EN[value] || THAI_TO_EN[value] || value.replace(/^ชั้น (\d+)$/, 'Floor $1');
+  const dictionary = language === 'TH' ? DICTIONARY : { ...DICTIONARY_EN, ...THAI_TO_EN };
+  const exact = dictionary[value];
+  if (exact) return exact;
+  let translated = value;
+  const entries = Object.entries(dictionary).filter(([source]) => source.trim().length >= 4).sort(([a], [b]) => b.length - a.length);
+  for (const [source, target] of entries) {
+    if (/^[\u0020-\u007E]+$/.test(source)) {
+      const escaped = source.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      translated = translated.replace(new RegExp(`(^|[^A-Za-z0-9])${escaped}(?=$|[^A-Za-z0-9])`, 'gi'), (_match, prefix) => `${prefix}${target}`);
+    } else translated = translated.split(source).join(target);
+  }
+  if (language === 'TH') return translated.replace(/^Floor (\d+)$/, 'ชั้น $1').replace(/^ชั้น (\d+)$/, 'ชั้น $1');
+  return translated.replace(/^ชั้น (\d+)$/, 'Floor $1');
 }
 function localizeNode(node, language) {
   if (typeof node === 'string') return translateText(node, language);
@@ -404,9 +602,9 @@ function InspectionsPage({ project, requests, events, view, canEdit, drafts, onI
   const toggleSort = key => setSort(current => current.key === key ? { key, direction: current.direction === 'asc' ? 'desc' : 'asc' } : { key, direction: 'asc' });
   const monthName = month.toLocaleDateString(language === 'TH' ? 'th-TH' : 'en-US', { month: 'long', year: 'numeric' });
   return <div className="space-y-6"><PageHeading eyebrow={`${project.id} · Site quality`} title="Inspections" subtitle="Inspect assigned rooms, save drafts and review past inspection results"/>{!canEdit && <ReadOnlyNotice/>}{!historyView && drafts.length > 0 && <Card title="Saved Drafts" subtitle="Continue an inspection later"><div className="grid gap-2 sm:grid-cols-2">{drafts.map(d => <div key={d.id} className="flex items-center justify-between gap-3 rounded-xl bg-amber-50 p-3"><div><b className="text-xs">{d.requestNo} · Room {d.room}</b><p className="mt-1 text-[10px] text-slate-500">{d.stage} · {formatDateTime(d.savedAt)}</p></div><div className="flex gap-1"><Button variant="secondary" className="min-h-8 px-2 text-[10px]" disabled={!canEdit} onClick={() => onResumeDraft(d)}>Resume</Button>{canEdit && <button className="rounded-lg p-2 text-rose-500 hover:bg-rose-100" onClick={() => onDeleteDraft(d.id)} title="Delete draft"><Trash2 size={15}/></button>}</div></div>)}</div></Card>}
-    <div className="grid items-start gap-4 xl:grid-cols-[minmax(250px,.72fr)_minmax(0,2fr)]">
-    <Card title={language === 'TH' ? 'ปฏิทินการตรวจ' : 'Inspection Calendar'} subtitle={language === 'TH' ? 'เลือกวันที่เพื่อกรองรายการนัดหมายและผลตรวจ' : 'Select a date to filter scheduled and recorded inspections'}><div className="mb-3 flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-2"><button type="button" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth()-1, 1))} className="rounded-lg border px-3 py-2">‹</button><b className="min-w-36 text-center text-sm">{monthName}</b><button type="button" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth()+1, 1))} className="rounded-lg border px-3 py-2">›</button></div><div className="flex items-center gap-2">{dateFilter && <Badge color="green">{dateFilter}</Badge>}<Button type="button" variant="secondary" onClick={() => setDateFilter('')}>{language === 'TH' ? 'ทุกวัน / ล้างวันที่' : 'All Dates / Clear'}</Button></div></div><div className="overflow-x-auto"><div className="grid min-w-[300px] grid-cols-7 border-l border-t border-slate-100 text-center text-[10px] text-slate-400">{(language === 'TH' ? ['จ','อ','พ','พฤ','ศ','ส','อา'] : ['MON','TUE','WED','THU','FRI','SAT','SUN']).map(d => <span key={d} className="border-b border-r border-slate-100 bg-slate-50 py-2 font-bold">{d}</span>)}{cells.map((day,index) => { const key = day ? `${month.getFullYear()}-${String(month.getMonth()+1).padStart(2,'0')}-${String(day).padStart(2,'0')}` : ''; const count = day ? allRows.filter(r => r.appointment === key || events.some(e => e.requestId === r.id && e.date === key)).length : 0; return <button key={`${key}-${index}`} type="button" disabled={!day} onClick={() => setDateFilter(current => current === key ? '' : key)} className={`min-h-[46px] border-b border-r border-slate-100 p-0.5 text-left ${dateFilter === key ? 'bg-lime-100 ring-2 ring-inset ring-lime-500' : 'hover:bg-slate-50'}`}><span className="text-xs">{day || ''}</span>{count > 0 && <span className="block text-[8px] font-bold text-emerald-700">{count} {language === 'TH' ? 'รายการ' : 'items'}</span>}</button>; })}</div></div></Card>
-    <Card title={historyView ? 'Inspection History' : 'My Inspection Queue'} subtitle={`${rows.length} ${language === 'TH' ? 'รายการ' : 'requests'}${dateFilter ? ` · ${dateFilter}` : ''}`}><div className="overflow-x-auto"><table className="w-full min-w-[1050px] text-left text-xs"><thead><tr className="border-b border-slate-100 text-[10px] uppercase tracking-wide text-slate-400"><th className="px-3 py-3"><button type="button" onClick={() => toggleSort('request')} className="font-semibold hover:text-emerald-700">REQUEST {sort.key==='request'?(sort.direction==='asc'?'↑':'↓'):'↕'}</button></th><th className="px-3 py-3"><button type="button" onClick={() => toggleSort('appointment')} className="font-semibold hover:text-emerald-700">SCHEDULE {sort.key==='appointment'?(sort.direction==='asc'?'↑':'↓'):'↕'}</button></th>{['COUNTDOWN','ROOM(S)','WORK STAGE','PROGRESS','STATUS','ACTIONS'].map(x => <th key={x} className="px-3 py-3 font-semibold">{x}</th>)}</tr></thead><tbody>{rows.map(request => { const records = events.filter(event => event.requestId === request.id); const latestByRoom = new Map(); records.slice().sort((a,b) => new Date(a.savedAt || a.date || 0) - new Date(b.savedAt || b.date || 0)).forEach(record => latestByRoom.set(roomKey(record.room), record)); const passedRooms = new Set([...latestByRoom].filter(([,record]) => record.result === 'Pass').map(([key]) => key)); const completed = request.rooms.filter(room => passedRooms.has(roomKey(room))).length; const daysLeft = daysUntilExpiry(request); const expired = request.status === 'Expired' || (request.status !== 'Completed' && daysLeft < 0); const passed = request.rooms.length > 0 && completed === request.rooms.length; const result = records.some(event => event.result === 'Fail') ? 'Fail' : passed ? 'Pass' : records.length ? 'In Progress' : 'Pending'; return <tr key={request.id} className="border-b border-slate-50 last:border-0"><td className="px-3 py-4"><b className="text-emerald-900">{request.requestNo}</b><p className="mt-1 text-[10px] text-slate-500">Rev. {request.rev || '00'}</p></td><td className="px-3 py-4">{request.appointment}<span className="ml-2 text-slate-400">{request.time}</span></td><td className="px-3 py-4">{passed ? <Badge color="green">{language === 'TH' ? 'ตรวจครบแล้ว' : 'Completed'}</Badge> : expired ? <div className="max-w-36"><Badge color="rose">{language === 'TH' ? 'หมดอายุ' : 'Expired'}</Badge><small className="mt-1 block text-[10px] text-rose-700">{language === 'TH' ? 'สร้าง Request เลขใหม่' : 'Create a new Request No.'}</small></div> : <Badge color={daysLeft <= 1 ? 'amber' : 'sky'}>{language === 'TH' ? `เหลือ ${daysLeft} วัน` : `${daysLeft} days left`}</Badge>}</td><td className="px-3 py-4">{request.rooms.map(room => { const isDone = passedRooms.has(roomKey(room)); return <span key={room} className={`mr-1 inline-block rounded px-1.5 py-1 text-[10px] ${isDone ? 'bg-emerald-100 font-semibold text-emerald-800' : 'bg-slate-100 text-slate-600'}`}>{room}</span>; })}</td><td className="px-3 py-4">{getRequestedWorks(request).map(item => workLabel(item, language)).join(' · ')}</td><td className="px-3 py-4"><b className={completed ? 'text-emerald-700' : 'text-slate-700'}>{completed}/{request.rooms.length} {language === 'TH' ? 'ห้อง' : 'rooms'}</b><div className="mt-1 w-24"><ProgressBar value={request.rooms.length ? completed / request.rooms.length * 100 : 0} color="bg-emerald-500"/></div></td><td className="px-3 py-4"><ResultBadge status={expired ? 'Expired' : result}/></td><td className="px-3 py-4"><div className="flex flex-wrap gap-1">{historyView && records.length > 0 && <Button variant="ghost" className="min-h-8 px-2 text-[10px]" onClick={() => onView(records[0])}><Eye size={13}/>{language === 'TH' ? 'ดูผลตรวจ' : 'View'}</Button>}{(!historyView || !passed) && <Button variant="primary" className="min-h-8 px-2 text-[10px]" disabled={!canEdit || expired} onClick={() => onInspect(request, records.at(-1))}>{historyView ? (language === 'TH' ? 'ตรวจซ้ำ' : 'Re Inspection') : language === 'TH' ? 'เปิดตรวจ' : 'Inspect'}</Button>}</div></td></tr>; })}</tbody></table>{rows.length === 0 && <Empty text={dateFilter ? (language === 'TH' ? 'ไม่พบรายการในวันที่เลือก' : 'No inspections on the selected date.') : historyView ? 'No inspection history yet.' : 'No active inspection requests.'}/>}</div></Card>
+    <div className="grid items-start gap-4 2xl:grid-cols-[1.3fr_.9fr]">
+     <Card title={historyView ? 'Inspection History' : 'My Inspection Queue'} subtitle={`${rows.length} ${language === 'TH' ? 'รายการ' : 'requests'}${dateFilter ? ` · ${dateFilter}` : ''}`}><div className="overflow-x-auto"><table className="w-full min-w-[860px] text-left text-xs"><thead><tr className="border-b border-slate-100 text-[10px] uppercase tracking-wide text-slate-400"><th className="px-3 py-3"><button type="button" onClick={() => toggleSort('request')} className="font-semibold hover:text-emerald-700">REQUEST {sort.key==='request'?(sort.direction==='asc'?'↑':'↓'):'↕'}</button></th><th className="px-3 py-3"><button type="button" onClick={() => toggleSort('appointment')} className="font-semibold hover:text-emerald-700">SCHEDULE {sort.key==='appointment'?(sort.direction==='asc'?'↑':'↓'):'↕'}</button></th>{['COUNTDOWN','ROOM(S)','WORK STAGE','PROGRESS','STATUS','ACTIONS'].map(x => <th key={x} className="px-3 py-3 font-semibold">{x}</th>)}</tr></thead><tbody>{rows.map(request => { const records = events.filter(event => event.requestId === request.id); const latestByRoom = new Map(); records.slice().sort((a,b) => new Date(a.savedAt || a.date || 0) - new Date(b.savedAt || b.date || 0)).forEach(record => latestByRoom.set(roomKey(record.room), record)); const passedRooms = new Set([...latestByRoom].filter(([,record]) => record.result === 'Pass').map(([key]) => key)); const completed = request.rooms.filter(room => passedRooms.has(roomKey(room))).length; const daysLeft = daysUntilExpiry(request); const expired = request.status === 'Expired' || (request.status !== 'Completed' && daysLeft < 0); const passed = request.rooms.length > 0 && completed === request.rooms.length; const result = records.some(event => event.result === 'Fail') ? 'Fail' : passed ? 'Pass' : records.length ? 'In Progress' : 'Pending'; return <tr key={request.id} className="border-b border-slate-50 last:border-0"><td className="px-3 py-4"><b className="text-emerald-900">{request.requestNo}</b><p className="mt-1 text-[10px] text-slate-500">Rev. {request.rev || '00'}</p></td><td className="px-3 py-4">{request.appointment}<span className="ml-2 text-slate-400">{request.time}</span></td><td className="px-3 py-4">{passed ? <Badge color="green">{language === 'TH' ? 'ตรวจครบแล้ว' : 'Completed'}</Badge> : expired ? <div className="max-w-36"><Badge color="rose">{language === 'TH' ? 'หมดอายุ' : 'Expired'}</Badge><small className="mt-1 block text-[10px] text-rose-700">{language === 'TH' ? 'สร้าง Request เลขใหม่' : 'Create a new Request No.'}</small></div> : <Badge color={daysLeft <= 1 ? 'amber' : 'sky'}>{language === 'TH' ? `เหลือ ${daysLeft} วัน` : `${daysLeft} days left`}</Badge>}</td><td className="px-3 py-4">{request.rooms.map(room => { const isDone = passedRooms.has(roomKey(room)); return <span key={room} className={`mr-1 inline-block rounded px-1.5 py-1 text-[10px] ${isDone ? 'bg-emerald-100 font-semibold text-emerald-800' : 'bg-slate-100 text-slate-600'}`}>{room}</span>; })}</td><td className="px-3 py-4">{getRequestedWorks(request).map(item => workLabel(item, language)).join(' · ')}</td><td className="px-3 py-4"><b className={completed ? 'text-emerald-700' : 'text-slate-700'}>{completed}/{request.rooms.length} {language === 'TH' ? 'ห้อง' : 'rooms'}</b><div className="mt-1 w-24"><ProgressBar value={request.rooms.length ? completed / request.rooms.length * 100 : 0} color="bg-emerald-500"/></div></td><td className="px-3 py-4"><ResultBadge status={expired ? 'Expired' : result}/></td><td className="px-3 py-4"><div className="flex flex-wrap gap-1">{historyView && records.length > 0 && <Button variant="ghost" className="min-h-8 px-2 text-[10px]" onClick={() => onView(records[0])}><Eye size={13}/>{language === 'TH' ? 'ดูผลตรวจ' : 'View'}</Button>}{(!historyView || !passed) && <Button variant="primary" className="min-h-8 px-2 text-[10px]" disabled={!canEdit || expired} onClick={() => onInspect(request, records.at(-1))}>{historyView ? (language === 'TH' ? 'ตรวจซ้ำ' : 'Re Inspection') : language === 'TH' ? 'เปิดตรวจ' : 'Inspect'}</Button>}</div></td></tr>; })}</tbody></table>{rows.length === 0 && <Empty text={dateFilter ? (language === 'TH' ? 'ไม่พบรายการในวันที่เลือก' : 'No inspections on the selected date.') : historyView ? 'No inspection history yet.' : 'No active inspection requests.'}/>}</div></Card>
+         <Card title={language === 'TH' ? 'ปฏิทินการตรวจ' : 'Inspection Calendar'} subtitle={language === 'TH' ? 'เลือกวันที่เพื่อกรองรายการนัดหมายและผลตรวจ' : 'Select a date to filter scheduled and recorded inspections'}><div className="mb-3 flex flex-wrap items-center justify-between gap-2"><div className="flex items-center gap-2"><button type="button" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth()-1, 1))} className="rounded-lg border px-3 py-2">‹</button><b className="min-w-36 text-center text-sm">{monthName}</b><button type="button" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth()+1, 1))} className="rounded-lg border px-3 py-2">›</button></div><div className="flex items-center gap-2">{dateFilter && <Badge color="green">{dateFilter}</Badge>}<Button type="button" variant="secondary" onClick={() => setDateFilter('')}>{language === 'TH' ? 'ทุกวัน / ล้างวันที่' : 'All Dates / Clear'}</Button></div></div><div className="overflow-x-auto"><div className="grid min-w-[560px] grid-cols-7 border-l border-t border-slate-100 text-center text-[10px] text-slate-400">{(language === 'TH' ? ['จ','อ','พ','พฤ','ศ','ส','อา'] : ['MON','TUE','WED','THU','FRI','SAT','SUN']).map(d => <span key={d} className="border-b border-r border-slate-100 bg-slate-50 py-2 font-bold">{d}</span>)}{cells.map((day,index) => { const key = day ? `${month.getFullYear()}-${String(month.getMonth()+1).padStart(2,'0')}-${String(day).padStart(2,'0')}` : ''; const count = day ? allRows.filter(r => r.appointment === key || events.some(e => e.requestId === r.id && e.date === key)).length : 0; return <button key={`${key}-${index}`} type="button" disabled={!day} onClick={() => setDateFilter(current => current === key ? '' : key)} className={`min-h-[72px] border-b border-r border-slate-100 p-1 text-left ${dateFilter === key ? 'bg-lime-100 ring-2 ring-inset ring-lime-500' : 'hover:bg-slate-50'}`}><span className="text-xs">{day || ''}</span>{count > 0 && <span className="block text-[8px] font-bold text-emerald-700">{count} {language === 'TH' ? 'รายการ' : 'items'}</span>}</button>; })}</div></div></Card>
     </div>
   </div>;
 }
@@ -467,7 +665,7 @@ function ReportsPage({ project, events, requests, documents, language, canEdit, 
       }
     })).then(([staff, machines]) => {
       if (!live) return;
-      setManpower({ ...staff.data, entries: staff.data.entries.map(item => ({ ...item, kind: 'personnel' })) });
+      setManpower({ ...staff.data, entries: staff.data.entries.slice(0, 14).map(item => ({ ...item, kind: 'personnel' })) });
       setEquipment({ ...machines.data, entries: machines.data.entries.map(item => ({ ...item, kind: 'equipment' })) });
       setInventoryState(staff.fallback || machines.fallback ? 'fallback' : 'ready');
     }).catch(() => {
