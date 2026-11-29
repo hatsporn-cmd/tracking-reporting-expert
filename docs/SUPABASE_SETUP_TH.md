@@ -2,10 +2,11 @@
 
 ## สถานะปัจจุบัน
 
-- แอปยังใช้ `localStorage` (`trex-site-prototype-v1`) เป็นที่เก็บหลัก แต่ละ browser/device จึงมีชุดข้อมูลของตัวเอง
-- ยังไม่มี Supabase client, Auth integration หรือการ sync จากแอปไปฐานข้อมูล
+- แอปใช้ Supabase Auth, Postgres และ private Storage เมื่อกำหนด `VITE_SUPABASE_URL` กับ `VITE_SUPABASE_PUBLISHABLE_KEY`; `localStorage` (`trex-site-prototype-v1`) ใช้เป็น cache และ fallback
+- เมื่อไม่มี environment variables แอปจะใช้ mock login และ local data ตามเดิม เพื่อให้ preview ในเครื่องทำงานได้
+- การเขียนข้อมูลจะ sync อัตโนมัติหลังบันทึก; ปุ่ม **Sync** โหลดข้อมูลล่าสุดจาก Supabase และลองส่งการเปลี่ยนแปลงที่ค้างอีกครั้ง
 - ไฟล์ CSV บุคลากรและอุปกรณ์เป็น master data สำหรับรายงาน ไม่ใช่ฐานข้อมูลรายการตรวจ
-- Migration นี้เตรียม schema, RLS และ private Storage bucket เท่านั้น ยังไม่ได้เชื่อมแอปเข้ากับฐานข้อมูลและยังไม่ได้ย้ายข้อมูลจริง
+- ต้องรัน migration และกำหนด Auth user + membership ก่อน จึงจะใช้งานข้อมูลจริงได้
 
 ## โครงสร้างที่เตรียมไว้
 
@@ -28,7 +29,7 @@
 
 1. เปิด Supabase Project `gzfyncychexiahnxnaxe` และตรวจให้แน่ใจว่าเป็น project/organization ที่ต้องการ
 2. เปิด **SQL Editor** แล้วรันไฟล์ [`../supabase/migrations/202611300001_trex_core.sql`](../supabase/migrations/202611300001_trex_core.sql)
-3. ที่ **Authentication → Users** สร้าง/เชิญผู้ใช้ด้วยอีเมลองค์กรก่อน ระบบ role ในหน้าเว็บปัจจุบันยังเป็น mock login; ต้องเปลี่ยนเป็น Supabase Auth ก่อนเปิดใช้ข้อมูลจริง
+3. ที่ **Authentication → Users** สร้าง/เชิญผู้ใช้ด้วยอีเมลองค์กร และยืนยันอีเมลตามการตั้งค่า Auth
 4. กำหนดสิทธิ์รายโครงการ โดยใช้ UUID ของผู้ใช้จาก Auth:
 
 ```sql
@@ -38,7 +39,7 @@ values
   ('PJ00888', 'UUID-ผู้ดูข้อมูล', 'viewer');
 ```
 
-5. ใน Vercel Project Settings → Environment Variables เพิ่ม:
+5. ใน Vercel Project Settings → Environment Variables เพิ่ม (Production, Preview และ Development ตามที่ใช้):
    - `VITE_SUPABASE_URL` = `https://gzfyncychexiahnxnaxe.supabase.co`
    - `VITE_SUPABASE_PUBLISHABLE_KEY` = publishable key (หรือ legacy anon key) จากหน้า API Keys
 6. ห้ามใส่ `service_role` / secret key ใน Vercel `VITE_*`, React, Git หรือ browser เพราะ key นี้ข้าม RLS ได้ ถ้าต้องใช้เพื่อ import ให้ใช้เฉพาะสคริปต์บนเครื่องที่เชื่อถือได้และห้าม commit
@@ -68,11 +69,13 @@ Remove-Item Env:SUPABASE_SERVICE_ROLE_KEY
 
 หลัง import ตรวจจำนวน record ในตารางและไฟล์ใน bucket เทียบกับข้อความสรุปของสคริปต์ก่อนใช้จริง แล้วค่อยสร้าง Auth users และ membership ตามขั้นตอนด้านบน
 
-## แผนย้ายและเปิดใช้งานจริง
+## เปิดใช้และย้ายข้อมูลเดิม
 
 1. เก็บไฟล์ backup จากทุกอุปกรณ์ แล้วตรวจจำนวน requests, events, documents และไฟล์แนบก่อน/หลังย้าย
 2. รัน import script ตามขั้นตอนข้างต้น
-3. ทำ adapter ในแอปให้ Supabase Auth เป็นตัวล็อกอินจริง และใช้ Supabase CRUD/Storage แทนการเขียนข้อมูลหลักลง localStorage; localStorage ควรเหลือไว้เป็น cache/offline copy เท่านั้น
-4. ทดสอบ user `viewer` อ่านได้แต่ insert/update/delete ไม่ได้ และ `site_engineer` ทำงานได้เฉพาะโครงการที่มี membership ก่อนเปิดใช้งานจริง
+3. ใส่ URL และ publishable/anon key ใน Vercel แล้ว redeploy; ห้ามใส่ service-role key ใน frontend
+4. เข้าเว็บด้วยอีเมล/รหัสผ่าน Supabase Auth; หากพบข้อความว่าไม่มี project membership ให้เพิ่ม UUID ของผู้ใช้ใน `project_memberships`
+5. ตรวจว่า `viewer` อ่าน/ดาวน์โหลดได้ แต่แก้ไขไม่ได้ และ `site_engineer` เขียนได้เฉพาะโครงการที่มี membership; ตรวจการเปิดไฟล์จากอีก browser/device และสถานะ Sync
+6. สำรอง localStorage จากทุกอุปกรณ์ก่อน import ข้อมูลเดิม แล้วตรวจจำนวน records และไฟล์หลัง import เทียบกับสรุปของสคริปต์
 
 อย่าเปิดใช้แอปกับข้อมูลจริงจนกว่าจะเชื่อม Supabase Auth/CRUD และตรวจ RLS แล้ว Migration ใช้ RLS บังคับสิทธิ์ที่ฐานข้อมูล; publishable key ใช้ใน browser ได้เมื่อ RLS เปิดและ policy ถูกต้อง ส่วน secret/service-role key ต้องเก็บฝั่ง server เท่านั้น ตาม [Supabase security guidance](https://supabase.com/docs/guides/database/secure-data) และ [Storage access control](https://supabase.com/docs/guides/storage/security/access-control)
