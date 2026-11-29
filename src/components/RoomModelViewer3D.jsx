@@ -3,7 +3,7 @@ import { RotateCcw, CheckCircle2 } from 'lucide-react';
 import { INSPECTION_TASKS, taskStatusColor } from '../data/inspectionTasks.js';
 import { loadThree } from './threeLoader.js';
 
-const materialColors = { 'room-line': '#64748b', 'wall-plaster': '#cbd5e1', 'wall-skim': '#e2e8f0', 'floor-level': '#94a3b8', 'paint-primer': '#dbeafe', 'paint-finish': '#f8fafc', 'bath-tile': '#94a3b8', 'ceiling-frame': '#475569', 'ceiling-board': '#f1f5f9', 'entry-door': '#8b5e3c', 'bath-door': '#a16207', 'shower-screen': '#7dd3fc', 'wood-skirting': '#a16207', 'bath-fixtures': '#f8fafc', 'floor-check': '#f59e0b', 'wood-floor': '#b77946' };
+const materialColors = { 'room-line': '#64748b', 'wall-plaster': '#cbd5e1', 'wall-skim': '#e2e8f0', 'floor-level': '#94a3b8', 'paint-primer': '#dbeafe', 'paint-finish': '#f8fafc', 'bath-tile': '#94a3b8', 'ceiling-frame': '#475569', 'ceiling-board': '#f1f5f9', 'entry-door': '#8b5e3c', 'bath-door': '#402f17', 'shower-screen': '#7dd3fc', 'wood-skirting': '#a16207', 'bath-fixtures': '#f8fafc', 'floor-check': '#f59e0b', 'wood-floor': '#b77946' };
 
 export default function RoomModelViewer3D({ room, taskStates = {}, language = 'TH', compact = false, requestedTasks = null }) {
   const canvasHost = useRef(null); const modelRef = useRef(null);
@@ -105,9 +105,10 @@ export default function RoomModelViewer3D({ room, taskStates = {}, language = 'T
   'wood-floor': [
     [-1.19, 0.1, -1.96, 5.38, 0.055, 2.3],
     [0.04, 0.1, 1.16, 7.89, 0.055, 3.94],
+  ],
 
       };
-      allowedTasks.forEach(task => {
+      INSPECTION_TASKS.forEach(task => {
         const group = new THREE.Group(); group.userData.partId = task.partId; groups.set(task.partId, group); scene.add(group);
         for (const [x, y, z, width, height, depth] of definitions[task.partId] || []) {
           const glass = task.partId === 'shower-screen';
@@ -131,7 +132,7 @@ export default function RoomModelViewer3D({ room, taskStates = {}, language = 'T
     return () => { disposed = true; cancelAnimationFrame(frame); resizeObserver?.disconnect(); cleanups.forEach(cleanup => cleanup()); controls?.dispose(); if (scene) scene.traverse(object => { if (object.geometry) object.geometry.dispose(); if (object.material) (Array.isArray(object.material) ? object.material : [object.material]).forEach(material => material.dispose()); }); renderer?.dispose(); renderer?.domElement.remove(); modelRef.current = null; };
   }, [room, setSelectedPart, requestedTaskKey, allowedTasks]);
 
-  useEffect(() => { const model = modelRef.current; if (!model) return; INSPECTION_TASKS.forEach(task => { const group = model.groups.get(task.partId); if (!group) return; group.visible = allowedTasks.some(item => item.partId === task.partId) && (workFilter === 'ALL' || workFilter === task.partId); const color = taskStatusColor(taskStates[task.th] || taskStates[task.en] || ''); group.traverse(object => { if (!object.isMesh) return; if (mode === 'realistic') { object.material.color.set(materialColors[task.partId]); object.material.emissive.setHex(selectedPart === task.partId ? 0x1d4ed8 : 0x000000); object.material.emissiveIntensity = selectedPart === task.partId ? 0.26 : 0; } else { object.material.color.set(color); object.material.emissive.set(color); object.material.emissiveIntensity = selectedPart === task.partId ? 0.36 : 0.06; } }); }); model.scene.traverse(object => { if (object.name === 'edgeLine') object.visible = mode === 'status'; }); }, [taskStates, mode, selectedPart, workFilter, viewerState, requestedTaskKey, allowedTasks]);
+  useEffect(() => { const model = modelRef.current; if (!model) return; INSPECTION_TASKS.forEach(task => { const group = model.groups.get(task.partId); if (!group) return; group.visible = workFilter === 'ALL' || workFilter === task.partId; const color = taskStatusColor(taskStates[task.th] || taskStates[task.en] || ''); group.traverse(object => { if (!object.isMesh) return; if (mode === 'realistic') { object.material.color.set(materialColors[task.partId]); object.material.emissive.setHex(selectedPart === task.partId ? 0x1d4ed8 : 0x000000); object.material.emissiveIntensity = selectedPart === task.partId ? 0.26 : 0; } else { object.material.color.set(color); object.material.emissive.set(color); object.material.emissiveIntensity = selectedPart === task.partId ? 0.36 : 0.06; } }); }); model.scene.traverse(object => { if (object.name === 'edgeLine') object.visible = mode === 'status'; }); }, [taskStates, mode, selectedPart, workFilter, viewerState, requestedTaskKey, allowedTasks]);
 
   const resetView = () => { const model = modelRef.current; if (!model) return; model.camera.position.copy(model.defaultPosition); model.controls.target.copy(model.defaultTarget); model.controls.update(); setSelectedPart(null); };
   const selectedTask = INSPECTION_TASKS.find(task => task.partId === selectedPart); const visibleTasks = workFilter === 'ALL' ? allowedTasks : allowedTasks.filter(task => task.partId === workFilter);
