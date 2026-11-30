@@ -268,7 +268,7 @@ function BrandLogo({ className = 'h-10 w-10' }) { const [failed, setFailed] = us
 function SyntecMark({ className = 'h-10 w-auto' }) { return <img src={syntecLogo} alt="SYNTEC · Syntec Construction" className={`object-contain ${className}`}/>; }
 const PROJECTS = [
   { id: 'PJ00888', name: 'T-REX HOUSE', location: 'กรุงเทพมหานคร · Bangkok', rooms: 144, floors: 8, featured: true },
-  { id: 'PJ00440', name: 'Chapter Charoenkrung - Riverside', location: 'เจริญกรุง · Bangkok', rooms: 216, floors: 12 },
+  { id: 'PJ00459', name: 'Reference BAIE River Bangpo', location: 'Bangpo', rooms: 216, floors: 12 },
   { id: 'PJ00442', name: 'Siam Pan Pacific Hotel', location: 'Pathumwan · Bangkok', rooms: 186, floors: 10 },
   { id: 'PJ00446', name: 'Plum Condo Ladprao', location: 'ลาดพร้าว · Bangkok', rooms: 320, floors: 8 },
 ];
@@ -311,7 +311,7 @@ const seedRequests = () => [
   { id: 'rq-4401', projectId: 'PJ00888', requestNo: 'RI-00888-041', rootId: 'ROOT-041', stage: REQUEST_WORKS[1], requestedWorks: [REQUEST_WORKS[1]], appointment: shiftDate(0), time: '09:00', coordinator: 'Phattarawadee Sroiphap', rooms: ['201', '202', '203'], status: 'Partially Inspected', attachmentNames: ['Floor-02-Architectural.pdf'], createdAt: new Date().toISOString() },
   { id: 'rq-4402', projectId: 'PJ00888', requestNo: 'RI-00888-042', rootId: 'ROOT-042', stage: REQUEST_WORKS[6], requestedWorks: [REQUEST_WORKS[6]], appointment: shiftDate(1), time: '10:30', coordinator: 'Phattarawadee Sroiphap', rooms: ['204', '205'], status: 'Scheduled', attachmentNames: ['Waterproofing-Method.pdf'], createdAt: new Date().toISOString() },
   { id: 'rq-4403', projectId: 'PJ00888', requestNo: 'RI-00888-039', rootId: 'ROOT-039', stage: REQUEST_WORKS[6], requestedWorks: [REQUEST_WORKS[6]], appointment: shiftDate(-2), time: '13:00', coordinator: 'Site Engineer', rooms: ['206', '207', '208', '209'], status: 'Completed', attachmentNames: [], createdAt: new Date().toISOString() },
-  { id: 'rq-00440-1', projectId: 'PJ00440', requestNo: 'RI-00440-018', rootId: 'ROOT-018', stage: REQUEST_WORKS[7], requestedWorks: [REQUEST_WORKS[7]], appointment: shiftDate(2), time: '09:30', coordinator: 'Site Engineer', rooms: ['201', '202'], status: 'Scheduled', attachmentNames: [], createdAt: new Date().toISOString() },
+  { id: 'rq-00459-1', projectId: 'PJ00459', requestNo: 'RI-00459-018', rootId: 'ROOT-018', stage: REQUEST_WORKS[7], requestedWorks: [REQUEST_WORKS[7]], appointment: shiftDate(2), time: '09:30', coordinator: 'Site Engineer', rooms: ['201', '202'], status: 'Scheduled', attachmentNames: [], createdAt: new Date().toISOString() },
   { id: 'rq-00442-1', projectId: 'PJ00442', requestNo: 'RI-00442-022', rootId: 'ROOT-022', stage: REQUEST_WORKS[4], requestedWorks: [REQUEST_WORKS[4]], appointment: shiftDate(1), time: '14:00', coordinator: 'Site Engineer', rooms: ['301', '302', '303'], status: 'Scheduled', attachmentNames: [], createdAt: new Date().toISOString() },
   { id: 'rq-00446-1', projectId: 'PJ00446', requestNo: 'RI-00446-009', rootId: 'ROOT-009', stage: REQUEST_WORKS[9], requestedWorks: [REQUEST_WORKS[9]], appointment: shiftDate(3), time: '10:00', coordinator: 'Site Engineer', rooms: ['401', '402'], status: 'Scheduled', attachmentNames: [], createdAt: new Date().toISOString() },
 ];
@@ -325,18 +325,19 @@ const seedDocs = () => [
   { id: 'doc-01', projectId: 'PJ00888', name: 'Architectural_Floor_02.pdf', type: 'Drawing', requestNo: 'RI-00888-041', building: 'Building A', floor: '2', room: '201', round: 'Round 1', date: shiftDate(0), size: '2.4 MB', uploadedBy: 'Phattarawadee Sroiphap' },
   { id: 'doc-02', projectId: 'PJ00888', name: 'Waterproofing_Method.pdf', type: 'Request / RI', requestNo: 'RI-00888-042', building: 'Building A', floor: '2', room: '204', round: 'Round 1', date: shiftDate(1), size: '1.8 MB', uploadedBy: 'Site Engineer' },
   { id: 'doc-03', projectId: 'PJ00888', name: 'Room_202_Inspection_Note.pdf', type: 'Inspection Report', requestNo: 'RI-00888-041', building: 'Building A', floor: '2', room: '202', round: 'Round 1', date: shiftDate(0), size: '640 KB', uploadedBy: 'Phattarawadee Sroiphap' },
-  { id: 'doc-04', projectId: 'PJ00440', name: 'Ceiling_Shop_Drawing.pdf', type: 'Drawing', requestNo: 'RI-00440-018', building: 'Building A', floor: '2', room: '201', round: 'Round 1', date: shiftDate(2), size: '3.1 MB', uploadedBy: 'Site Engineer' },
+  { id: 'doc-04', projectId: 'PJ00459', name: 'Ceiling_Shop_Drawing.pdf', type: 'Drawing', requestNo: 'RI-00459-018', building: 'Building A', floor: '2', room: '201', round: 'Round 1', date: shiftDate(2), size: '3.1 MB', uploadedBy: 'Site Engineer' },
   { id: 'doc-05', projectId: 'PJ00442', name: 'Paint_Inspection_Checklist.xlsx', type: 'Checklist', requestNo: 'RI-00442-022', building: 'Building B', floor: '3', room: '301', round: 'Round 2', date: shiftDate(1), size: '520 KB', uploadedBy: 'Site Engineer' },
 ];
 const migrateResidentialRoom = room => { const value = String(room ?? ''); return /^1\d{2}$/.test(value) ? `2${value.slice(1)}` : value; };
 function loadProjectData(saved) {
   const sourceRequests = saved.requests || seedRequests();
-  const requests = sourceRequests.map(item => { const requestedWorks = getRequestedWorks(item); return { ...item, rooms: (item.rooms || []).map(migrateResidentialRoom), rev: item.rev ?? item.rootId ?? '', requestedWorks, stage: requestedWorks.join(' · ') }; });
+  const migrateProject = item => item?.projectId === 'PJ00440' ? { ...item, projectId: 'PJ00459', requestNo: String(item.requestNo || '').replaceAll('00440', '00459'), storagePath: item.storagePath?.replaceAll('PJ00440/', 'PJ00459/'), evidence: (item.evidence || []).map(file => ({ ...file, storagePath: file.storagePath?.replaceAll('PJ00440/', 'PJ00459/') })), referenceFiles: (item.referenceFiles || []).map(file => typeof file === 'string' ? file : ({ ...file, storagePath: file.storagePath?.replaceAll('PJ00440/', 'PJ00459/') })) } : item;
+  const requests = sourceRequests.map(source => { const item = migrateProject(source); const requestedWorks = getRequestedWorks(item); return { ...item, rooms: (item.rooms || []).map(migrateResidentialRoom), rev: item.rev ?? item.rootId ?? '', requestedWorks, stage: requestedWorks.join(' · ') }; });
   const requestsById = new Map(requests.map(item => [item.id, item]));
   const sourceEvents = saved.events || seedEvents();
-  const events = sourceEvents.map(item => { const request = requestsById.get(item.requestId); const requestedWorks = item.requestedWorks?.length ? item.requestedWorks : request?.requestedWorks || getRequestedWorks(item); const checklist = Object.fromEntries(requestedWorks.map(work => [work, item.checklist?.[work] || (item.stage === work ? item.result : 'ยังไม่ระบุ')])); const room = migrateResidentialRoom(item.room); return { ...item, room, requestedWorks, stage: requestedWorks.join(' · '), checklist }; });
+  const events = sourceEvents.map(source => { const item = migrateProject(source); const request = requestsById.get(item.requestId); const requestedWorks = item.requestedWorks?.length ? item.requestedWorks : request?.requestedWorks || getRequestedWorks(item); const checklist = Object.fromEntries(requestedWorks.map(work => [work, item.checklist?.[work] || (item.stage === work ? item.result : 'ยังไม่ระบุ')])); const room = migrateResidentialRoom(item.room); return { ...item, room, requestedWorks, stage: requestedWorks.join(' · '), checklist }; });
   const sourceDocs = saved.docs || seedDocs();
-  const docs = sourceDocs.map(item => { const room = migrateResidentialRoom(item.room); return { ...item, room, floor: room !== String(item.room ?? '') ? '2' : item.floor }; });
+  const docs = sourceDocs.map(source => { const item = migrateProject(source); const room = migrateResidentialRoom(item.room); return { ...item, room, floor: room !== String(item.room ?? '') ? '2' : item.floor }; });
   return { requests, events, docs };
 }
 const initialData = () => {
@@ -346,9 +347,9 @@ const initialData = () => {
   const projectData = loadProjectData(saved);
   return {
     user: allowedUser,
-    currentProject: saved.currentProject || 'PJ00888',
+    currentProject: saved.currentProject === 'PJ00440' ? 'PJ00459' : saved.currentProject || 'PJ00888',
     requests: projectData.requests, events: projectData.events,
-    docs: projectData.docs, packs: saved.packs || [], reports: saved.reports || [], drafts: (saved.drafts || []).map(item => ({ ...item, room: migrateResidentialRoom(item.room) })),
+    docs: projectData.docs, packs: (saved.packs || []).map(item => item.projectId === 'PJ00440' ? { ...item, projectId: 'PJ00459' } : item), reports: (saved.reports || []).map(item => item.projectId === 'PJ00440' ? { ...item, projectId: 'PJ00459' } : item), drafts: (saved.drafts || []).map(item => ({ ...item, projectId: item.projectId === 'PJ00440' ? 'PJ00459' : item.projectId, room: migrateResidentialRoom(item.room), evidence: (item.evidence || []).map(file => ({ ...file, storagePath: file.storagePath?.replaceAll('PJ00440/', 'PJ00459/') })) })),
     notifications: saved.notifications || [
       { id: 'n1', title: 'นัดตรวจ RI-00888-041 วันนี้ 09:00', detail: 'งานก่ออิฐ-ฉาบ · 3 ห้อง', read: false },
       { id: 'n2', title: 'Room 102 พบ Defect', detail: 'ผิวฉาบบริเวณมุมผนังเป็นคลื่น', read: false },

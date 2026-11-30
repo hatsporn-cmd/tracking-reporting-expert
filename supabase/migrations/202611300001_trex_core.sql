@@ -325,7 +325,7 @@ grant insert on public.project_activity_log to authenticated;
 grant insert, update, delete on public.project_auxiliary_records to authenticated;
 
 insert into public.projects (id, name, location, room_count, floor_count) values
-  ('PJ00440', 'Chapter Charoenkrung - Riverside', 'เจริญกรุง · Bangkok', 216, 12),
+  ('PJ00459', 'Reference BAIE River Bangpo', 'Bangpo', 216, 12),
   ('PJ00442', 'Siam Pan Pacific Hotel', 'Pathumwan · Bangkok', 186, 10),
   ('PJ00446', 'Plum Condo Ladprao', 'ลาดพร้าว · Bangkok', 320, 8),
   ('PJ00888', 'T-REX HOUSE', 'กรุงเทพมหานคร · Bangkok', 144, 8)

@@ -28,7 +28,7 @@
 ## ขั้นตอนเตรียมฐานข้อมูล
 
 1. เปิด Supabase Project `gzfyncychexiahnxnaxe` และตรวจให้แน่ใจว่าเป็น project/organization ที่ต้องการ
-2. เปิด **SQL Editor** แล้วรันไฟล์ [`../supabase/migrations/202611300001_trex_core.sql`](../supabase/migrations/202611300001_trex_core.sql)
+2. เปิด **SQL Editor** แล้วรัน migration ตามลำดับ: [`202611300001_trex_core.sql`](../supabase/migrations/202611300001_trex_core.sql) แล้วตามด้วย [`202611300002_switch_project_to_baie_river_bangpo.sql`](../supabase/migrations/202611300002_switch_project_to_baie_river_bangpo.sql) (รายการหลังจะเปลี่ยน PJ00440 เป็น PJ00459 และย้ายสมาชิก/ข้อมูล/ไฟล์เดิม)
 3. ที่ **Authentication → Users** สร้าง/เชิญผู้ใช้ด้วยอีเมลองค์กร และยืนยันอีเมลตามการตั้งค่า Auth
 4. กำหนดสิทธิ์รายโครงการ โดยใช้ UUID ของผู้ใช้จาก Auth:
 
