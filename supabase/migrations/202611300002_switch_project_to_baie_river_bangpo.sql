@@ -1,7 +1,7 @@
 -- Replace the retired Chapter Charoenkrung project identity while preserving its data.
 -- New project code follows the application's existing PJ + five digit convention.
 insert into public.projects (id, name, location, room_count, floor_count)
-values ('PJ00459', 'Reference BAIE River Bangpo', 'Bangpo', 216, 12)
+values ('PJ00459', 'Reference BAIE River Bangpo', 'Bangpo · Bangkok Metropolis', 216, 12)
 on conflict (id) do update set
   name = excluded.name,
   location = excluded.location,

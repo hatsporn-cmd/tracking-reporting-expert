@@ -325,10 +325,10 @@ grant insert on public.project_activity_log to authenticated;
 grant insert, update, delete on public.project_auxiliary_records to authenticated;
 
 insert into public.projects (id, name, location, room_count, floor_count) values
-  ('PJ00459', 'Reference BAIE River Bangpo', 'Bangpo', 216, 12),
-  ('PJ00442', 'Siam Pan Pacific Hotel', 'Pathumwan · Bangkok', 186, 10),
-  ('PJ00446', 'Plum Condo Ladprao', 'ลาดพร้าว · Bangkok', 320, 8),
-  ('PJ00888', 'T-REX HOUSE', 'กรุงเทพมหานคร · Bangkok', 144, 8)
+  ('PJ00459', 'Reference BAIE River Bangpo', 'Bangpo · Bangkok Metropolis', 216, 12),
+  ('PJ00442', 'Siam Pan Pacific Hotel', 'Pathum Wan · Bangkok Metropolis', 186, 10),
+  ('PJ00446', 'Plum Condo Ladprao', 'Lat Phrao · Bangkok Metropolis', 320, 8),
+  ('PJ00888', 'T-REX HOUSE', 'Bangkok Metropolis', 144, 8)
 on conflict (id) do nothing;
 
 -- Private bucket; folder path must start with project_id/building/floor/room/filename.

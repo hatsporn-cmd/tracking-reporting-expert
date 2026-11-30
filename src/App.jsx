@@ -24,6 +24,7 @@ const STORE = 'trex-site-prototype-v1';
 const LANGUAGE_STORE = 'trex-language';
 const BASE_DICTIONARY = {
   'Project Overview': 'ภาพรวมโครงการ', 'Request & Schedule': 'คำขอและตารางนัดตรวจ', 'Inspections': 'การตรวจงาน', 'Document': 'เอกสาร', 'Project workspace': 'พื้นที่ทำงานโครงการ', 'Pathumwan · Bangkok': 'ปทุมวัน · Bangkok',
+  'Bangkok Metropolis': 'กรุงเทพมหานคร', 'Bangpo · Bangkok Metropolis': 'บางโพ · กรุงเทพมหานคร', 'Pathum Wan · Bangkok Metropolis': 'ปทุมวัน · กรุงเทพมหานคร', 'Lat Phrao · Bangkok Metropolis': 'ลาดพร้าว · กรุงเทพมหานคร',
   'Full access': 'สิทธิ์เต็มรูปแบบ', 'Read only': 'ดูข้อมูลเท่านั้น', 'Site Engineer permissions enabled': 'เปิดสิทธิ์วิศวกรประจำไซต์แล้ว', 'Guest can view and download only': 'Guest ดูและดาวน์โหลดได้เท่านั้น',
   'Notifications': 'การแจ้งเตือน', 'Active Project': 'โครงการที่ใช้งาน', 'Log Out': 'ออกจากระบบ', 'Log out': 'ออกจากระบบ', 'All Status': 'ทุกสถานะ', 'Pass': 'ผ่าน', 'Fail': 'ไม่ผ่าน', 'Scheduled': 'นัดตรวจแล้ว', 'Partially Inspected': 'ตรวจแล้วบางส่วน', 'Completed': 'เสร็จสิ้น', 'Pending': 'รอดำเนินการ',
   'Today': 'วันนี้', 'Create Request': 'สร้างคำขอตรวจ', 'Create Inspection Request': 'สร้างคำขอตรวจ', 'Reschedule / Edit Inspection Request': 'เลื่อนนัด / แก้ไขคำขอตรวจ', 'Save Schedule': 'บันทึกกำหนดการ', 'Select Rooms': 'เลือกห้อง', 'Clear all': 'ล้างทั้งหมด', 'Select floor sample': 'เลือกห้องตัวอย่าง', 'Reference File Attachment': 'ไฟล์อ้างอิง', 'Cancel': 'ยกเลิก', 'Close': 'ปิด', 'View': 'ดู', 'Resume': 'ทำต่อ', 'Delete': 'ลบ', 'Retry': 'ตรวจซ้ำ',
@@ -267,10 +268,10 @@ function Translated({ children }) { const language = useLanguage(); return <Loca
 function BrandLogo({ className = 'h-10 w-10' }) { const [failed, setFailed] = useState(false); return <span className={`grid shrink-0 place-items-center overflow-hidden rounded-full bg-transparent ${className}`}>{failed ? <b className="text-[10px] font-black text-lime-700">T-REX</b> : <img src={trexLogo} alt="T-REX Project YE" className="h-full w-full rounded-full object-cover p-0.5" onError={() => setFailed(true)}/>}</span>; }
 function SyntecMark({ className = 'h-10 w-auto' }) { return <img src={syntecLogo} alt="SYNTEC · Syntec Construction" className={`object-contain ${className}`}/>; }
 const PROJECTS = [
-  { id: 'PJ00888', name: 'T-REX HOUSE', location: 'กรุงเทพมหานคร · Bangkok', rooms: 144, floors: 8, featured: true },
-  { id: 'PJ00459', name: 'Reference BAIE River Bangpo', location: 'Bangpo', rooms: 216, floors: 12 },
-  { id: 'PJ00442', name: 'Siam Pan Pacific Hotel', location: 'Pathumwan · Bangkok', rooms: 186, floors: 10 },
-  { id: 'PJ00446', name: 'Plum Condo Ladprao', location: 'ลาดพร้าว · Bangkok', rooms: 320, floors: 8 },
+  { id: 'PJ00888', name: 'T-REX HOUSE', location: 'Bangkok Metropolis', rooms: 144, floors: 8, featured: true },
+  { id: 'PJ00459', name: 'Reference BAIE River Bangpo', location: 'Bangpo · Bangkok Metropolis', rooms: 216, floors: 12 },
+  { id: 'PJ00442', name: 'Siam Pan Pacific Hotel', location: 'Pathum Wan · Bangkok Metropolis', rooms: 186, floors: 10 },
+  { id: 'PJ00446', name: 'Plum Condo Ladprao', location: 'Lat Phrao · Bangkok Metropolis', rooms: 320, floors: 8 },
 ];
 const WORK_TYPES = ['งานก่ออิฐ-ฉาบ', 'งานกันซึม', 'งานปูกระเบื้อง', 'งานฝ้าเพดาน', 'งานทาสี', 'งานประตู-หน้าต่าง', 'งานสุขภัณฑ์', 'งานเก็บรายละเอียด'];
 const REQUEST_WORKS = INSPECTION_TASKS.map(task => task.th);
@@ -409,7 +410,7 @@ export default function App() {
   const videoRef = useRef(null); const streamRef = useRef(null); const toastTimer = useRef(null);
   const availableProjects = useMemo(() => {
     if (!supabaseConfigured || !remoteProjects.length) return PROJECTS;
-    return remoteProjects.map(remote => ({ ...PROJECTS.find(project => project.id === remote.id), ...remote }));
+    return remoteProjects.map(remote => { const canonical = PROJECTS.find(project => project.id === remote.id); return { ...canonical, ...remote, location: canonical?.location || remote.location }; });
   }, [remoteProjects]);
   const project = availableProjects.find(p => p.id === data.currentProject) || availableProjects[0] || PROJECTS[0];
   const activeMembership = memberships.find(item => item.project_id === project.id);
